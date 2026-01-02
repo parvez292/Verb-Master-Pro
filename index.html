@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verb Master Pro - By Silent Killer</title>
+    <style>
+        :root { 
+            --primary: #2c3e50; 
+            --secondary: #3498db; 
+            --accent: #e74c3c; 
+            --light: #ecf0f1; 
+            --success: #27ae60;
+        }
+        
+        body { 
+            font-family: 'SolaimanLipi', 'Arial', sans-serif; 
+            background-color: #f4f7f6; 
+            margin: 0; 
+            padding: 0; 
+            color: #333; 
+            line-height: 1.6;
+        }
+
+        header { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; 
+            padding: 30px 15px; 
+            text-align: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+        }
+
+        header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+        header p { margin: 8px 0 0; font-size: 14px; opacity: 0.9; }
+
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 10px; }
+
+        /* Home View Cards */
+        #home-view { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 15px; 
+            animation: fadeIn 0.6s ease-out; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            text-align: center; 
+            border-top: 4px solid var(--secondary);
+        }
+
+        .card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1); 
+            border-top-color: var(--accent);
+        }
+
+        .card h3 { margin: 0 0 10px; color: var(--primary); font-size: 18px; }
+        .card p { color: #666; font-size: 13px; margin-bottom: 10px; }
+        .card .badge { 
+            font-size: 10px; 
+            text-transform: uppercase;
+            font-weight: bold;
+            color: white; 
+            background: var(--secondary); 
+            padding: 3px 10px; 
+            border-radius: 50px; 
+        }
+
+        /* Detail View */
+        #detail-view { 
+            display: none; 
+            background: white; 
+            border-radius: 12px; 
+            padding: 15px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08); 
+            animation: slideIn 0.4s ease-out; 
+        }
+
+        .nav-bar { 
+            display: flex; 
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px; 
+        }
+
+        .back-btn { 
+            background-color: var(--accent); 
+            color: white; 
+            border: none; 
+            padding: 10px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .search-box { 
+            padding: 12px 20px; 
+            border: 2px solid #eee; 
+            border-radius: 50px; 
+            width: 100%; 
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* Table Styling - Optimized for Mobile */
+        .table-responsive { 
+            width: 100%;
+            overflow-x: hidden; /* স্লাইড বন্ধ করা হয়েছে */
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            table-layout: fixed; /* কলামের প্রস্থ নির্দিষ্ট করার জন্য */
+        }
+
+        th, td { 
+            padding: 10px 5px; 
+            text-align: center; 
+            border-bottom: 1px solid #eee; 
+            font-size: 13px;
+            word-wrap: break-word;
+        }
+        
+        th { 
+            background-color: var(--primary); 
+            color: white; 
+            font-weight: 600;
+        }
+
+        /* কলামের প্রস্থ নির্ধারণ */
+        th:nth-child(1), td:nth-child(1) { width: 22%; }
+        th:nth-child(2), td:nth-child(2) { width: 22%; }
+        th:nth-child(3), td:nth-child(3) { width: 22%; }
+        th:nth-child(4), td:nth-child(4) { width: 34%; }
+
+        tr:active { background-color: #eef2f3; } /* টাচ করলে হাইলাইট হবে */
+
+        .v1-cell { color: var(--secondary); font-weight: bold; cursor: pointer; }
+        .v2-cell, .v3-cell { cursor: pointer; }
+        .meaning-cell { color: var(--success); font-weight: 500; font-size: 12px; }
+
+        /* স্পিকার আইকন স্টাইল */
+        .speak-icon {
+            font-size: 10px;
+            margin-left: 3px;
+            opacity: 0.5;
+        }
+
+        footer { 
+            text-align: center; 
+            padding: 30px 15px; 
+            color: #7f8c8d; 
+            font-size: 12px; 
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ডেস্কটপ ভিউতে কিছু পরিবর্তন */
+        @media (min-width: 600px) {
+            .nav-bar { flex-direction: row; justify-content: space-between; align-items: center; }
+            .back-btn { width: auto; padding: 10px 25px; }
+            .search-box { max-width: 300px; }
+            th, td { padding: 15px; font-size: 15px; }
+            .container { padding: 0 20px; }
+            #detail-view { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Verb Master Pro</h1>
+    <p>সঠিক ইংরেজি শিখুন | Total Verbs: <span id="total-count">0</span>+</p>
+</header>
+
+<div class="container">
+    <!-- Home View -->
+    <div id="home-view">
+        <div class="card" onclick="openCategory('group1')">
+            <h3>গ্রুপ ১: No Change</h3>
+            <p>V1, V2, V3 সব একই থাকে।</p>
+            <span class="badge">Irregular</span>
+        </div>
+        <div class="card" onclick="openCategory('group2')">
+            <h3>গ্রুপ ২: 1 Change</h3>
+            <p>V2 এবং V3 একই হয়।</p>
+            <span class="badge">Irregular</span>
+        </div>
+        <div class="card" onclick="openCategory('group3')">
+            <h3>গ্রুপ ৩: All Different</h3>
+            <p>তিনটি রূপই আলাদা।</p>
+            <span class="badge">Irregular</span>
+        </div>
+        <div class="card" onclick="openCategory('group4')">
+            <h3>গ্রুপ ৪: Mixed Patterns</h3>
+            <p>V1 এবং V3 একই অথবা বিশেষ নিয়ম।</p>
+            <span class="badge">Irregular</span>
+        </div>
+        <div class="card" onclick="openCategory('regular')">
+            <h3>গ্রুপ ৫: Regular Verbs</h3>
+            <p>শেষে ed বা d যুক্ত হয়ে পরিবর্তন হয়।</p>
+            <span class="badge">Regular (300+)</span>
+        </div>
+    </div>
+
+    <!-- Detail View -->
+    <div id="detail-view">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="goBack()">← ফিরে যান</button>
+            <input type="text" id="searchInput" class="search-box" placeholder="খুঁজুন..." onkeyup="filterTable()">
+        </div>
+        <h2 id="category-title" style="color: var(--primary); margin-bottom: 15px; font-size: 18px;">বিভাগ</h2>
+        <div class="table-responsive">
+            <table id="verb-table">
+                <thead>
+                    <tr>
+                        <th>V1</th>
+                        <th>V2</th>
+                        <th>V3</th>
+                        <th>Meaning</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer>
+    &copy; 2026 Silent Killer (Parvez). All rights reserved. <br>
+    <small>যেকোনো ভার্বে ক্লিক করলে উচ্চারণ শুনতে পাবেন।</small>
+</footer>
+
+<script>
+    // Text-to-Speech ফাংশন
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            // আগের কোনো কথা চললে তা বন্ধ করা
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9; // একটু ধীরে উচ্চারণ
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // মূল ডেটা অবজেক্ট (আগের মতোই)
+    const verbData = {
+        'group1': [
+            {v1:"Bet",v2:"Bet",v3:"Bet",m:"বাজি ধরা"},{v1:"Bid",v2:"Bid",v3:"Bid",m:"নিলাম ডাকা"},{v1:"Broadcast",v2:"Broadcast",v3:"Broadcast",m:"প্রচার করা"},{v1:"Burst",v2:"Burst",v3:"Burst",m:"ফেটে যাওয়া"},{v1:"Cast",v2:"Cast",v3:"Cast",m:"নিক্ষেপ করা"},{v1:"Cost",v2:"Cost",v3:"Cost",m:"দাম হওয়া"},{v1:"Cut",v2:"Cut",v3:"Cut",m:"কাটা"},{v1:"Forecast",v2:"Forecast",v3:"Forecast",m:"পূর্বাভাস দেওয়া"},{v1:"Hit",v2:"Hit",v3:"Hit",m:"আঘাত করা"},{v1:"Hurt",v2:"Hurt",v3:"Hurt",m:"আহত করা"},{v1:"Knit",v2:"Knit",v3:"Knit",m:"বোনা"},{v1:"Let",v2:"Let",v3:"Let",m:"অনুমতি দেওয়া"},{v1:"Put",v2:"Put",v3:"Put",m:"রাখা"},{v1:"Quit",v2:"Quit",v3:"Quit",m:"ত্যাগ করা"},{v1:"Read",v2:"Read",v3:"Read",m:"পড়া"},{v1:"Rid",v2:"Rid",v3:"Rid",m:"মুক্ত করা"},{v1:"Set",v2:"Set",v3:"Set",m:"স্থাপন করা"},{v1:"Shed",v2:"Shed",v3:"Shed",m:"ঝরানো"},{v1:"Shut",v2:"Shut",v3:"Shut",m:"বন্ধ করা"},{v1:"Slit",v2:"Slit",v3:"Slit",m:"চেরা"},{v1:"Split",v2:"Split",v3:"Split",m:"বিভক্ত করা"},{v1:"Spread",v2:"Spread",v3:"Spread",m:"ছড়ানো"},{v1:"Sweat",v2:"Sweat",v3:"Sweat",m:"ঘামানো"},{v1:"Thrust",v2:"Thrust",v3:"Thrust",m:"জোরে ঠেলা"},{v1:"Upset",v2:"Upset",v3:"Upset",m:"মন খারাপ করা"},{v1:"Wed",v2:"Wed",v3:"Wed",m:"বিবাহ করা"},
+            {v1:"Input",v2:"Input",v3:"Input",m:"ইনপুট দেওয়া"},{v1:"Output",v2:"Output",v3:"Output",m:"আউটপুট দেওয়া"},{v1:"Preset",v2:"Preset",v3:"Preset",m:"আগেই সেট করা"},{v1:"Reset",v2:"Reset",v3:"Reset",m:"পুনরায় সেট করা"},{v1:"Sublet",v2:"Sublet",v3:"Sublet",m:"উপভাড়া দেওয়া"},{v1:"Telecast",v2:"Telecast",v3:"Telecast",m:"টিভিতে প্রচার"},{v1:"Typecast",v2:"Typecast",v3:"Typecast",m:"একই চরিত্রে অভিনয়"},{v1:"Undercut",v2:"Undercut",v3:"Undercut",m:"কম দামে বেচা"},{v1:"Wet",v2:"Wet",v3:"Wet",m:"ভিজানো"},{v1:"Proofread",v2:"Proofread",v3:"Proofread",m:"সংশোধন করা"}
+        ],
+        'group2': [
+            {v1:"Abide",v2:"Abode",v3:"Abode",m:"মেনে চলা"},{v1:"Behold",v2:"Beheld",v3:"Beheld",m:"তাকানো"},{v1:"Bend",v2:"Bent",v3:"Bent",m:"বাঁকানো"},{v1:"Bind",v2:"Bound",v3:"Bound",m:"বাঁধা"},{v1:"Bleed",v2:"Bled",v3:"Bled",m:"রক্তক্ষরণ"},{v1:"Breed",v2:"Bred",v3:"Bred",m:"বংশবৃদ্ধি"},{v1:"Bring",v2:"Brought",v3:"Brought",m:"আনা"},{v1:"Build",v2:"Built",v3:"Built",m:"নির্মাণ করা"},{v1:"Burn",v2:"Burnt",v3:"Burnt",m:"পোড়ানো"},{v1:"Buy",v2:"Bought",v3:"Bought",m:"কেনা"},{v1:"Catch",v2:"Caught",v3:"Caught",m:"ধরা"},{v1:"Cling",v2:"Clung",v3:"Clung",m:"লেগে থাকা"},{v1:"Creep",v2:"Crept",v3:"Crept",m:"হামাগুড়ি দেওয়া"},{v1:"Deal",v2:"Dealt",v3:"Dealt",m:"লেনদেন করা"},{v1:"Dig",v2:"Dug",v3:"Dug",m:"খনন করা"},{v1:"Dream",v2:"Dreamt",v3:"Dreamt",m:"স্বপ্ন দেখা"},{v1:"Feed",v2:"Fed",v3:"Fed",m:"খাওয়ানো"},{v1:"Feel",v2:"Felt",v3:"Felt",m:"অনুভব করা"},{v1:"Fight",v2:"Fought",v3:"Fought",m:"লড়াই করা"},{v1:"Find",v2:"Found",v3:"Found",m:"খুঁজে পাওয়া"},{v1:"Flee",v2:"Fled",v3:"Fled",m:"পালানো"},{v1:"Get",v2:"Got",v3:"Got",m:"পাওয়া"},{v1:"Grind",v2:"Ground",v3:"Ground",m:"চূর্ণ করা"},{v1:"Hang",v2:"Hung",v3:"Hung",m:"ঝোলানো"},{v1:"Have",v2:"Had",v3:"Had",m:"থাকা"},{v1:"Hear",v2:"Heard",v3:"Heard",m:"শোনা"},{v1:"Hold",v2:"Held",v3:"Held",m:"ধরা"},{v1:"Keep",v2:"Kept",v3:"Kept",m:"রাখা"},{v1:"Kneel",v2:"Knelt",v3:"Knelt",m:"হাঁটু গেড়ে বসা"},{v1:"Lay",v2:"Laid",v3:"Laid",m:"রাখা"},{v1:"Lead",v2:"Led",v3:"Led",m:"নেতৃত্ব"},{v1:"Leave",v2:"Left",v3:"Left",m:"ত্যাগ করা"},{v1:"Lend",v2:"Lent",v3:"Lent",m:"ধার দেওয়া"},{v1:"Light",v2:"Lit",v3:"Lit",m:"জ্বালানো"},{v1:"Lose",v2:"Lost",v3:"Lost",m:"হারানো"},{v1:"Make",v2:"Made",v3:"Made",m:"তৈরি করা"},{v1:"Mean",v2:"Meant",v3:"Meant",m:"মানে বোঝানো"},{v1:"Meet",v2:"Met",v3:"Met",m:"সাক্ষাৎ করা"},{v1:"Pay",v2:"Paid",v3:"Paid",m:"পরিশোধ করা"},{v1:"Say",v2:"Said",v3:"Said",m:"বলা"},{v1:"Seek",v2:"Sought",v3:"Sought",m:"খোঁজা"},{v1:"Sell",v2:"Sold",v3:"Sold",m:"বিক্রি করা"},{v1:"Send",v2:"Sent",v3:"Sent",m:"পাঠানো"},{v1:"Shine",v2:"Shone",v3:"Shone",m:"কিরণ দেওয়া"},{v1:"Shoot",v2:"Shot",v3:"Shot",m:"গুলি করা"},{v1:"Sit",v2:"Sat",v3:"Sat",m:"বসা"},{v1:"Sleep",v2:"Slept",v3:"Slept",m:"ঘুমানো"},{v1:"Slide",v2:"Slid",v3:"Slid",m:"পিছলানো"},{v1:"Smell",v2:"Smelt",v3:"Smelt",m:"ঘ্রাণ নেওয়া"},{v1:"Speed",v2:"Sped",v3:"Sped",m:"দ্রুত চলা"},{v1:"Spend",v2:"Spent",v3:"Spent",m:"ব্যয় করা"},{v1:"Spin",v2:"Spun",v3:"Spun",m:"সুতা কাটা"},{v1:"Spit",v2:"Spat",v3:"Spat",m:"থুথু ফেলা"},{v1:"Spoil",v2:"Spoilt",v3:"Spoilt",m:"নষ্ট করা"},{v1:"Stand",v2:"Stood",v3:"Stood",m:"দাঁড়ানো"},{v1:"Stick",v2:"Stuck",v3:"Stuck",m:"লেগে থাকা"},{v1:"Sting",v2:"Stung",v3:"Stung",m:"হুল ফোটানো"},{v1:"Strike",v2:"Struck",v3:"Struck",m:"আঘাত করা"},{v1:"String",v2:"Strung",v3:"Strung",m:"গাঁথা"},{v1:"Sweep",v2:"Swept",v3:"Swept",m:"ঝাড়ু দেওয়া"},{v1:"Swing",v2:"Swung",v3:"Swung",m:"দোলানো"},{v1:"Teach",v2:"Taught",v3:"Taught",m:"শেখানো"},{v1:"Tell",v2:"Told",v3:"Told",m:"বলা"},{v1:"Think",v2:"Thought",v3:"Thought",m:"ভাবা"},{v1:"Understand",v2:"Understood",v3:"Understood",m:"বোঝা"},{v1:"Weep",v2:"Wept",v3:"Wept",m:"কাঁদা"},{v1:"Win",v2:"Won",v3:"Won",m:"জয় করা"},{v1:"Wind",v2:"Wound",v3:"Wound",m:"পাকানো"},{v1:"Wring",v2:"Wrung",v3:"Wrung",m:"মোচড়ানো"},
+            {v1:"Babysit",v2:"Babysat",v3:"Babysat",m:"শিশুর দেখাশোনা"},{v1:"Dwell",v2:"Dwelt",v3:"Dwelt",m:"বাস করা"},{v1:"Inlay",v2:"Inlaid",v3:"Inlaid",m:"খচিত করা"},{v1:"Mislead",v2:"Misled",v3:"Misled",m:"ভুল পথে নেওয়া"},{v1:"Misunderstand",v2:"Misunderstood",v3:"Misunderstood",m:"ভুল বোঝা"},{v1:"Overhear",v2:"Overheard",v3:"Overheard",m:"আড়ি পেতে শোনা"},{v1:"Oversleep",v2:"Overslept",v3:"Overslept",m:"বেশি ঘুমানো"},{v1:"Rebuild",v2:"Rebuilt",v3:"Rebuilt",m:"পুনর্নির্মাণ করা"},{v1:"Remake",v2:"Remade",v3:"Remade",m:"নতুন করে তৈরি"},{v1:"Repay",v2:"Repaid",v3:"Repaid",m:"ঋণ শোধ করা"},{v1:"Retell",v2:"Retold",v3:"Retold",m:"পুনরায় বলা"},{v1:"Rewind",v2:"Rewound",v3:"Rewound",m:"পেছনের দিকে নেওয়া"},{v1:"Unbind",v2:"Unbound",v3:"Unbound",m:"বাঁধন খোলা"},{v1:"Unwind",v2:"Unwound",v3:"Unwound",m:"বিশ্রাম নেওয়া"},{v1:"Uphold",v2:"Upheld",v3:"Upheld",m:"বজায় রাখা"},{v1:"Waylay",v2:"Waylaid",v3:"Waylaid",m:"ওত পেতে থাকা"},{v1:"Withhold",v2:"Withheld",v3:"Withheld",m:"আটকে রাখা"},{v1:"Withstand",v2:"Withstood",v3:"Withstood",m:"প্রতিরোধ করা"}
+        ],
+        'group3': [
+            {v1:"Arise",v2:"Arose",v3:"Arisen",m:"ওঠা"},{v1:"Awake",v2:"Awoke",v3:"Awoken",m:"জাগা"},{v1:"Bear",v2:"Bore",v3:"Born",m:"জন্ম দেওয়া"},{v1:"Beat",v2:"Beat",v3:"Beaten",m:"প্রহার করা"},{v1:"Begin",v2:"Began",v3:"Begun",m:"শুরু করা"},{v1:"Bite",v2:"Bit",v3:"Bitten",m:"কামড়ানো"},{v1:"Blow",v2:"Blew",v3:"Blown",m:"বহা"},{v1:"Break",v2:"Broke",v3:"Broken",m:"ভাঙা"},{v1:"Choose",v2:"Chose",v3:"Chosen",m:"পছন্দ করা"},{v1:"Do",v2:"Did",v3:"Done",m:"করা"},{v1:"Draw",v2:"Drew",v3:"Drawn",m:"আঁকা"},{v1:"Drink",v2:"Drank",v3:"Drunk",m:"পান করা"},{v1:"Drive",v2:"Drove",v3:"Driven",m:"চালানো"},{v1:"Eat",v2:"Ate",v3:"Eaten",m:"খাওয়া"},{v1:"Fall",v2:"Fell",v3:"Fallen",m:"পড়ে যাওয়া"},{v1:"Fly",v2:"Flew",v3:"Flown",m:"ওড়া"},{v1:"Forbid",v2:"Forbade",v3:"Forbidden",m:"নিষেধ করা"},{v1:"Forget",v2:"Forgot",v3:"Forgotten",m:"ভুলে যাওয়া"},{v1:"Forgive",v2:"Forgave",v3:"Forgiven",m:"ক্ষমা করা"},{v1:"Forsake",v2:"Forsook",v3:"Forsaken",m:"ত্যাগ করা"},{v1:"Freeze",v2:"Froze",v3:"Frozen",m:"জমে যাওয়া"},{v1:"Give",v2:"Gave",v3:"Given",m:"দেওয়া"},{v1:"Go",v2:"Went",v3:"Gone",m:"যাওয়া"},{v1:"Grow",v2:"Grew",v3:"Grown",m:"জন্মানো"},{v1:"Hide",v2:"Hid",v3:"Hidden",m:"লুকানো"},{v1:"Know",v2:"Knew",v3:"Known",m:"জানা"},{v1:"Lie",v2:"Lay",v3:"Lain",m:"শুয়ে থাকা"},{v1:"Mistake",v2:"Mistook",v3:"Mistaken",m:"ভুল করা"},{v1:"Ride",v2:"Rode",v3:"Ridden",m:"চড়া"},{v1:"Ring",v2:"Rang",v3:"Rung",m:"ঘণ্টা বাজানো"},{v1:"Rise",v2:"Rose",v3:"Risen",m:"ওঠা"},{v1:"See",v2:"Saw",v3:"Seen",m:"দেখা"},{v1:"Sew",v2:"Sewed",v3:"Sewn",m:"সেলাই করা"},{v1:"Shake",v2:"Shook",v3:"Shaken",m:"নাড়া দেওয়া"},{v1:"Show",v2:"Showed",v3:"Shown",m:"দেখানো"},{v1:"Shrink",v2:"Shrank",v3:"Shrunk",m:"সংকুচিত হওয়া"},{v1:"Sing",v2:"Sang",v3:"Sung",m:"গান গাওয়া"},{v1:"Sink",v2:"Sank",v3:"Sunk",m:"ডুবে যাওয়া"},{v1:"Slay",v2:"Slew",v3:"Slain",m:"হত্যা করা"},{v1:"Speak",v2:"Spoke",v3:"Spoken",m:"কথা বলা"},{v1:"Spring",v2:"Sprang",v3:"Sprung",m:"লাফানো"},{v1:"Steal",v2:"Stole",v3:"Stolen",m:"চুরি করা"},{v1:"Strive",v2:"Strove",v3:"Striven",m:"চেষ্টা করা"},{v1:"Swear",v2:"Swore",v3:"Sworn",m:"শপথ করা"},{v1:"Swell",v2:"Swelled",v3:"Swollen",m:"ফুলে যাওয়া"},{v1:"Swim",v2:"Swam",v3:"Swum",m:"সাঁতার কাটা"},{v1:"Take",v2:"Took",v3:"Taken",m:"নেওয়া"},{v1:"Tear",v2:"Tore",v3:"Torn",m:"ছিঁড়ে ফেলা"},{v1:"Throw",v2:"Threw",v3:"Thrown",m:"নিক্ষেপ করা"},{v1:"Wake",v2:"Woke",v3:"Woken",m:"জাগা"},{v1:"Wear",v2:"Wore",v3:"Worn",m:"পরিধান করা"},{v1:"Weave",v2:"Wove",v3:"Woven",m:"বোনা"},{v1:"Write",v2:"Wrote",v3:"Written",m:"লেখা"},
+            {v1:"Backbite",v2:"Backbit",v3:"Backbitten",m:"গীবত করা"},{v1:"Befall",v2:"Befell",v3:"Befallen",m:"ঘটা"},{v1:"Bestrew",v2:"Bestrewed",v3:"Bestrewn",m:"ছড়িয়ে দেওয়া"},{v1:"Foresee",v2:"Foresaw",v3:"Foreseen",m:"ভবিষ্যৎ দেখা"},{v1:"Mow",v2:"Mowed",v3:"Mown",m:"ঘাস কাটা"},{v1:"Outdo",v2:"Outdid",v3:"Outdone",m:"ছাড়িয়ে যাওয়া"},{v1:"Outgrow",v2:"Outgrew",v3:"Outgrown",m:"বড় হয়ে যাওয়া"},{v1:"Overtake",v2:"Overtook",v3:"Overtaken",m:"অতিক্রম করা"},{v1:"Overthrow",v2:"Overthrew",v3:"Overthrown",m:"ক্ষমতাচ্যুত করা"},{v1:"Partake",v2:"Partook",v3:"Partaken",m:"অংশগ্রহণ করা"},{v1:"Rewrite",v2:"Rewrote",v3:"Rewritten",m:"পুনরায় লেখা"},{v1:"Saw",v2:"Sawed",v3:"Sawn",m:"করাত দিয়ে কাটা"},{v1:"Shave",v2:"Shaved",v3:"Shaven",m:"কামানো"},{v1:"Shear",v2:"Sheared",v3:"Shorn",m:"লোম ছাঁটা"},{v1:"Sow",v2:"Sowed",v3:"Sown",m:"বীজ বোনা"},{v1:"Strew",v2:"Strewed",v3:"Strewn",m:"ছিটানো"},{v1:"Undergo",v2:"Underwent",v3:"Undergone",m:"অভিজ্ঞতা হওয়া"},{v1:"Undertake",v2:"Undertook",v3:"Undertaken",m:"দায়িত্ব নেওয়া"},{v1:"Undo",v2:"Undid",v3:"Undone",m:"বাতিল করা"}
+        ],
+        'group4': [
+            {v1:"Become",v2:"Became",v3:"Become",m:"হওয়া"},{v1:"Come",v2:"Came",v3:"Come",m:"আসা"},{v1:"Run",v2:"Ran",v3:"Run",m:"দৌড়ানো"},{v1:"Overcome",v2:"Overcame",v3:"Overcome",m:"জয় করা"},{v1:"Dive",v2:"Dived/Dove",v3:"Dived",m:"ডুব দেওয়া"}
+        ],
+        'regular': []
+    };
+
+    // নিয়মিত ভার্ব প্রসেসিং
+    const regularVerbsRaw = [
+        "Abandon:ত্যাগ করা","Abolish:রদ করা","Absorb:শোষণ করা","Abuse:অপব্যবহার করা","Accelerate:ত্বরান্বিত করা","Access:প্রবেশ করা","Accompany:সঙ্গ দেওয়া","Accomplish:সম্পন্ন করা","Accuse:অভিযুক্ত করা","Achieve:অর্জন করা","Acquire:অর্জন করা","Adapt:মানিয়ে নেওয়া","Adjust:সমন্বয় করা","Adopt:দত্তক নেওয়া","Adore:গভীরভাবে ভালোবাসা","Advance:অগ্রসর হওয়া","Advertise:বিজ্ঞাপন দেওয়া","Affect:প্রভাবিত করা","Afford:সামর্থ্য থাকা","Aim:লক্ষ্য স্থির করা","Alert:সতর্ক করা","Altar:পরিবর্তন করা","Amaze:বিস্মিত করা","Amuse:আনন্দ দেওয়া","Analyze:বিশ্লেষণ করা","Announce:ঘোষণা করা","Annoy:বিরক্ত করা","Apologize:ক্ষমা চাওয়া","Applaud:করতালি দেওয়া","Appoint:নিয়োগ করা","Appreciate:মূল্যায়ন করা","Approach:নিকটবর্তী হওয়া","Approve:অনুমোদন দেওয়া","Argue:তর্ক করা","Arrest:গ্রেপ্তার করা","Assist:সহায়তা করা","Assume:ধরে নেওয়া","Astonish:অবাক করা","Attach:সংযুক্ত করা","Attempt:প্রচেষ্টা করা","Attract:আকর্ষণ করা","Audit:হিসাব পরীক্ষা","Award:পুরস্কৃত করা","Balance:ভারসাম্য রাখা","Banish:নির্বাসিত করা","Bare:উন্মুক্ত করা","Bargain:দামদরের করা","Base:ভিত্তি করা","Battle:যুদ্ধ করা","Beam:হাসি বা আলো দেওয়া","Benefit:উপকৃত হওয়া","Betray:বিশ্বাসঘাতকতা করা","Blame:দোষ দেওয়া","Blank:খালি করা","Blast:বিস্ফোরণ ঘটানো","Blend:মিশ্রিত করা","Blink:চোখের পলক ফেলা","Block:বাধা দেওয়া","Bloom:ফোটা","Blush:লজ্জায় লাল হওয়া","Boast:অহংকার করা","Boost:বৃদ্ধি করা","Bore:বিরক্ত করা","Bounce:লাফানো","Bow:মাথা নোয়ানো","Box:বক্সে ভরা","Brake:ব্রেক করা","Branch:শাখা বিস্তার","Breathe:শ্বাস নেওয়া","Brief:সংক্ষেপে বলা","Bruise:আহত করা","Bubble:বুদবুদ করা","Bump:ধাক্কা লাগা","Burden:বোঝা চাপানো","Buzz:গুনগুন করা","Calculate:হিসাব করা","Calm:শান্ত করা","Camp:তাঁবু করা","Capture:বন্দী করা","Cause:কারণ হওয়া","Cease:থামা","Center:কেন্দ্রীভূত করা","Challenge:চ্যালেঞ্জ করা","Charge:চার্জ করা","Chase:ধাওয়া করা","Cheat:প্রতারণা করা","Check:চেক করা","Cheer:আনন্দ করা","Choke:শ্বাসরোধ করা","Chop:কুচি কুচি করা","Circle:বৃত্ত করা","Circulate:প্রচার করা","Claim:দাবি করা","Clap:হাততালি দেওয়া","Clarify:স্পষ্ট করা","Classify:শ্রেণীবদ্ধ করা","Click:ক্লিক করা","Clip:কেটে ফেলা","Coach:প্রশিক্ষণ দেওয়া","Collapse:ধসে পড়া","Combine:একত্রিত করা","Comfort:আরাম দেওয়া","Commit:অঙ্গীকার করা","Communicate:যোগাযোগ করা","Compete:প্রতিযোগিতা করা","Compile:সংকলন করা","Compose:রচনা করা","Compute:গণনা করা","Conceal:গোপন করা","Concentrate:মনোযোগ দেওয়া","Conclude:উপসংহার টানা","Conduct:পরিচালনা করা","Confess:স্বীকার করা","Confine:আটকানো","Confirm:নিশ্চিত করা","Confuse:বিভ্রান্ত করা","Congratulate:অভিনন্দন জানানো","Connect:সংযোগ করা","Conquer:জয় করা","Consent:সম্মতি দেওয়া","Conserve:সংরক্ষণ করা","Consider:বিবেচনা করা","Construct:নির্মাণ করা","Consult:পরামর্শ করা","Consume:ভোগ করা","Contact:যোগাযোগ করা","Contain:ধারণ করা","Contest:প্রতিদ্বন্দ্বিতা করা","Control:নিয়ন্ত্রণ করা","Convert:রূপান্তর করা","Convince:বোঝানো","Correct:সঠিক করা","Crack:ফাটল ধরা","Crash:বিধ্বস্ত হওয়া","Crawl:হামাগুড়ি দেওয়া","Create:সৃষ্টি করা","Credit:জমা করা","Criticize:সমালোচনা করা","Cross:পার হওয়া","Crush:পিষে ফেলা","Cultivate:চাষ করা","Cure:নিরাময় করা","Curl:কোঁকড়ানো","Curve:বাঁকানো","Cycle:সাইকেল চালানো","Damage:ক্ষতি করা","Damp:ভেজা","Dance:নাচা","Date:তারিখ দেওয়া","Debate:বিতর্ক করা","Decay:ক্ষয় হওয়া","Deceive:প্রতারণা করা","Declare:ঘোষণা করা","Decorate:সাজানো","Decrease:কমানো","Dedicate:উৎসর্গ করা","Defeat:পরাজিত করা","Defend:প্রতিরক্ষা করা","Define:সংজ্ঞা দেওয়া","Delay:দেরি করা","Delight:আনন্দিত করা","Deliver:সরবরাহ করা","Demand:দাবি করা","Demonstrate:প্রদর্শন করা","Deny:অস্বীকার করা","Depend:নির্ভর করা","Deposit:জমা করা","Describe:বর্ণনা করা","Desert:ত্যাগ করা","Deserve:যোগ্য হওয়া","Design:নকশা করা","Desire:ইচ্ছা করা","Destroy:ধ্বংস করা","Detect:শনাক্ত করা","Determine:নির্ধারণ করা","Develop:উন্নয়ন করা","Devote:উৎসর্গ করা","Dial:ডায়াল করা","Dictate:নির্দেশ দেওয়া","Digest:হজম করা","Direct:পরিচালনা করা","Disappear:অদৃশ্য হওয়া","Disappoint:হতাশ করা","Disarm:নিরস্ত্রীকরণ","Discharge:খালাস দেওয়া","Discipline:শাসন করা","Disclose:প্রকাশ করা","Discover:আবিষ্কার করা","Discuss:আলোচনা করা","Dislike:অপছন্দ করা","Dismiss:বরখাস্ত করা","Display:প্রদর্শন করা","Dissolve:দ্রবীভূত করা","Distribute:বিতরণ করা","Dive:ডুব দেওয়া","Divide:ভাগ করা","Divorce:তালাক দেওয়া","Dominate:আধিপত্য করা","Donate:দান করা","Double:দ্বিগুণ করা","Doubt:সন্দেহ করা","Draft:খসড়া করা","Drag:টানা","Drain:নিষ্কাশন করা","Drama:নাটক করা","Drip:ফোঁটা ফোঁটা পড়া","Drop:ফেলে দেওয়া","Drown:ডুবে মরা","Drum:ঢোল বাজানো","Dry:শুকানো","Dump:ফেলে দেওয়া","Dust:ধুলো ঝাড়া","Earn:উপার্জন করা","Ease:সহজ করা","Echo:প্রতিধ্বনি করা","Edit:সম্পাদনা করা","Educate:শিক্ষিত করা","Effect:প্রভাব ফেলা","Eject:বের করে দেওয়া","Elect:নির্বাচন করা","Eliminate:বাদ দেওয়া","Embarrass:লজ্জা দেওয়া","Embrace:আলিঙ্গন করা","Emerge:আবির্ভূত হওয়া","Employ:নিয়োগ করা","Empower:ক্ষমতায়ন করা","Empty:খালি করা","Encircle:ঘিরে ফেলা","Enclose:সংযুক্ত করা","Encourage:উৎসাহিত করা","Endanger:বিপজ্জনক করা","Endure:সহ্য করা","Enforce:বলবৎ করা","Engage:নিযুক্ত করা","Enhance:বৃদ্ধি করা","Enjoy:উপভোগ করা","Enlarge:বড় করা","Enlighten:আলোকিত করা","Enter:প্রবেশ করা","Entertain:বিনোদন দেওয়া","Equip: সজ্জিত করা","Erase:মুছে ফেলা","Escape:পালানো","Establish:প্রতিষ্ঠা করা","Estimate:হিসাব করা","Evaluate:মূল্যায়ন করা","Examine:পরীক্ষা করা","Exchange:বিনিময় করা","Excite:উত্তেজিত করা","Exclude:বাদ দেওয়া","Excuse:ক্ষমা করা","Exercise:ব্যায়াম করা","Exhaust:নিঃশেষ করা","Exhibit:প্রদর্শন করা","Expand:প্রসারিত করা","Expect:প্রত্যাশা করা","Experience:অভিজ্ঞতা লাভ","Explain:ব্যাখ্যা করা","Explode:বিস্ফোরিত হওয়া","Explore:অন্বেষণ করা","Export:রপ্তানি করা","Expose:প্রকাশ করা","Express:প্রকাশ করা","Extend:সম্প্রসারণ করা","Extract:নিষ্কাশন করা","Face:মুখোমুখি হওয়া","Facilitate:সহজ করা","Fade:বিবর্ণ হওয়া","Fail:ব্যর্থ হওয়া","Fancy:কল্পনা করা","Fasten:বাঁধা","Favor:অনুগ্রহ করা","Fear:ভয় করা","Feature:বৈশিষ্ট্য দেওয়া","Fetch:গিয়ে আনা","File:ফাইল করা","Fill:পূরণ করা","Film:চিত্রায়িত করা","Filter:ছাঁকা","Finalize:চূড়ান্ত করা","Finance:অর্থায়ন করা","Fire:বরখাস্ত/গুলি করা","Fit:মানানসই হওয়া","Fix:ঠিক করা","Flap:ঝাপটানো","Flash:ঝলকানি","Flatten:সমান করা","Flatter:তোষামোদ করা","Float:ভাসা","Flood:প্লাবিত করা","Flow:প্রবাহিত হওয়া","Flower:ফুল ফোটা","Fold:ভাজ করা","Follow:অনুসরণ করা","Force:জোর করা","Form:গঠন করা","Formalize:আনুষ্ঠানিক করা","Formulate:সূত্রবদ্ধ করা","Found:স্থাপন করা","Frame:কাঠামো দেওয়া","Free:মুক্ত করা","Freeze:জমানো","Frighten:ভয় দেখানো","Fry:ভাজা","Fulfill:পূরণ করা","Function:কাজ করা","Fund:তহবিল দেওয়া","Gain:লাভ করা","Gamble:জুয়া খেলা","Gap:ফাঁক করা","Gardening:বাগান করা","Gather:জড়ো করা","Gaze:একদৃষ্টিতে তাকানো","Generate:উৎপাদন করা","Glance:একনজরে দেখা","Glare:রাগী দৃষ্টিতে দেখা","Glide:ভেসে চলা","Glow:জ্বলজ্বল করা","Glue:আঠা লাগানো","Govern:শাসন করা","Grab:ছিনিয়ে নেওয়া","Grade:গ্রেড দেওয়া","Grant:মঞ্জুর করা","Grasp:আঁকড়ে ধরা","Greet:অভিনন্দন জানানো","Grin:মুচকি হাসা","Grip:শক্ত করে ধরা","Groan:কাতরানো","Group:দলবদ্ধ করা","Growl:গর্জন করা","Guarantee:নিশ্চয়তা দেওয়া","Guard:পাহারা দেওয়া","Guess:অনুমান করা","Guide:পথ দেখানো","Halt:থামা","Hammer:হাতুড়ি মারা","Hand:হস্তান্তর করা","Handle:পরিচালনা করা","Hang:ঝোলানো","Happen:ঘটা","Harass:হয়রানি করা","Harm:ক্ষতি করা","Harness:কাজে লাগানো","Hatch:ডিম ফোটানো","Hate:ঘৃণা করা","Haunt:হানা দেওয়া","Head:নেতৃত্ব দেওয়া","Heal:নিরাময় করা","Heap:স্তূপ করা","Heat:গরম করা","Help:সাহায্য করা","Hesitate:ইতস্তত করা","Highlight:হাইলাইট করা","Hijack:ছিনতাই করা","Hire:ভাড়া করা","Hiss:হিস্ হিস্ করা","Hit:আঘাত করা","Hitch:আটকানো","Hold:ধরা","Hook:হুক লাগানো","Hop:লাফানো","Hope:আশা করা","Horrify:আতঙ্কিত করা","Host:আয়োজন করা","Hover:ভেসে থাকা","Hug:জড়িয়ে ধরা","Hum:গুনগুন করা","Humiliate:অপমান করা","Hunt:শিকার করা","Hurry:তাড়াহুড়ো করা","Identify:শনাক্ত করা","Ignore:উপেক্ষা করা","Illuminated:আলোকিত করা","Illustrate:চিত্রিত করা","Imagine:কল্পনা করা","Imitate:নকল করা","Immerse:ডুবানো","Impact:প্রভাব ফেলা","Implement:বাস্তবায়ন করা","Imply:ইঙ্গিত করা","Import:আমদানি করা","Impose:আরোপ করা","Impress:মুগ্ধ করা","Improve:উন্নতি করা","Include:অন্তর্ভুক্ত করা","Increase:বৃদ্ধি করা","Indicate:নির্দেশ করা","Influence:প্রভাবিত করা","Inform:জানানো","Inherit:উত্তরাধিকার সূত্রে পাওয়া","Initiate:শুরু করা","Injure:আহত করা","Insert:প্রবেশ করানো","Insist:জিদ করা","Inspect:পরিদর্শন করা","Inspire:অনুপ্রাণিত করা","Install:ইনস্টল করা","Instruct:নির্দেশ দেওয়া","Insult:অপমান করা","Integrate:একীভূত করা","Intend:মনস্থ করা","Interact:মিথস্ক্রিয়া করা","Interest:আগ্রহী করা","Interfere:হস্তক্ষেপ করা","Interpret:ব্যাখ্যা করা","Interrupt:বাধা দেওয়া","Interview:সাক্ষাৎকার নেওয়া","Introduce:পরিচয় করানো","Invade:আক্রমণ করা","Invent:আবিষ্কার করা","Invest:বিনিয়োগ করা","Investigate:তদন্ত করা","Invite:আমন্ত্রণ করা","Involve:জড়িত করা","Iron:ইস্ত্রি করা","Irritate:বিরক্ত করা","Isolate:বিচ্ছিন্ন করা","Itch:চুলকানো","Jail:কারারুদ্ধ করা","Jam:আটকে যাওয়া","Jog:ধীরে দৌড়ানো","Join:যোগ দেওয়া","Joke:মজা করা","Judge:বিচার করা","Juggle:জাগলিং করা","Jump:লাফানো","Justify:ন্যায্যতা দেওয়া","Kick:লাথি মারা","Kidnap:অপহরণ করা","Kill:হত্যা করা","Kiss:চুম্বন করা","Kneel:হাঁটু গেড়ে বসা","Knit:বোনা","Knock:ঠকঠক করা","Knot:গিঁট দেওয়া","Label:লেবেল লাগানো","Lack:অভাব হওয়া","Land:অবতরণ করা","Last:স্থায়ী হওয়া","Laugh:হাসা","Launch:চালু করা","Lay:রাখা","Lead:নেতৃত্ব দেওয়া","Leak:ফুটো হওয়া","Lean:হেলান দেওয়া","Learn:শেখা","Lease:ইজারা দেওয়া","Leave:ত্যাগ করা","Lecture:বক্তৃতা দেওয়া","Level:সমান করা","License:লাইসেন্স দেওয়া","Lick:চাটা","Lie:মিথ্যা বলা","Lift:উত্তোলন করা","Light:আলো জ্বালানো","Like:পছন্দ করা","Limit:সীমাবদ্ধ করা","Limp:খুঁড়িয়ে চলা","Line:লাইন করা","Link:যুক্ত করা","List:তালিকা করা","Listen:শোনা","Live:বসবাস করা","Load:বোঝাই করা","Loan:ঋণ দেওয়া","Locate:অবস্থান নির্ণয়","Lock:তালা দেওয়া","Log:রেকর্ড করা","Look:তাকানো","Loosen:ঢিলা করা","Lose:হারানো","Love:ভালোবাসা","Lower:নামানো",
+        "Maintain:বজায় রাখা","Manage:পরিচালনা করা","Mark:চিহ্নিত করা","Marry:বিয়ে করা","Match:মিল করা","Measure:পরিমাপ করা","Memorize:মুখস্থ করা","Mend:মেরামত করা","Mention:উল্লেখ করা","Merge:একত্রিত করা","Milk:দুধ দোহানো","Mind:মনোযোগ দেওয়া","Miss:মিস করা","Mix:মেশানো","Modify:পরিবর্তন করা","Monitor:পর্যবেক্ষণ করা","Move:নড়া/চলা","Multiply:গুণ করা","Murder:হত্যা করা","Nail:পেরেক মারা","Name:নাম রাখা","Narrow:সংকীর্ণ করা","Need:প্রয়োজন হওয়া","Neglect:অবহেলা করা","Nod:মাথা নাড়ানো","Note:নোট করা","Notice:লক্ষ্য করা","Number:সংখ্যা দেওয়া","Obey:মান্য করা","Object:আপত্তি করা","Observe:পর্যবেক্ষণ করা","Obtain:অর্জন করা","Occupy:দখল করা","Occur:ঘটা","Offer:প্রস্তাব দেওয়া","Open:খোলা","Operate:পরিচালনা করা","Order:আদেশ করা","Organize:সংগঠিত করা","Pack:প্যাক করা","Paint:রং করা","Park:পার্ক করা","Pass:অতিক্রম করা","Pause:থামা","Perform:সম্পাদন করা","Permit:অনুমতি দেওয়া","Persuade:প্ররোচিত করা","Phone:ফোন করা","Pick:তোলা","Place:রাখা","Plan:পরিকল্পনা করা","Plant:রোপণ করা","Play:খেলা করা","Please:সন্তুষ্ট করা","Point:নির্দেশ করা","Polish:পালিশ করা","Post:পোস্ট করা","Practice:অনুশীলন করা","Praise:প্রশংসা করা","Pray:প্রার্থনা করা","Predict:ভবিষ্যদ্বাণী করা","Prepare:প্রস্তুত করা","Present:উপস্থাপন করা","Preserve:সংরক্ষণ করা","Press:চাপ দেওয়া","Prevent:প্রতিরোধ করা","Print:ছাপানো","Proceed:অগ্রসর হওয়া","Process:প্রক্রিয়া করা","Produce:উৎপাদন করা","Program:প্রোগ্রাম করা","Progress:উন্নতি করা","Promise:প্রতিশ্রুতি দেওয়া","Promote:পদোন্নতি দেওয়া","Pronounce:উচ্চারণ করা","Proof:প্রমাণ করা","Protect:রক্ষা করা","Protest:প্রতিবাদ করা","Provide:সরবরাহ করা","Publish:প্রকাশ করা","Pull:টানা","Punish:শাস্তি দেওয়া","Purchase:ক্রয় করা","Push:ধাক্কা দেওয়া","Question:প্রশ্ন করা","Queue:লাইন ধরা","Race:প্রতিযোগিতা করা","Rain:বৃষ্টি হওয়া","Raise:তোলা","Reach:পৌঁছানো","React:প্রতিক্রিয়া দেখানো","Realize:উপলব্ধি করা","Receive:গ্রহণ করা","Recognize:চিনতে পারা","Recommend:সুপারিশ করা","Record:রেকর্ড করা","Reduce:কমানো","Reflect:প্রতিফলিত করা","Refuse:প্রত্যাখ্যান করা","Regret:অনুশোচনা করা","Reject:প্রত্যাখ্যান করা","Relax:বিশ্রাম নেওয়া","Release:মুক্তি দেওয়া","Rely:নির্ভর করা","Remain:থাকা","Remember:মনে রাখা","Remind:মনে করিয়ে দেওয়া","Remove:সরিয়ে ফেলা","Repair:মেরামত করা","Repeat:পুনরাবৃত্তি করা","Replace:প্রতিস্থাপন করা","Reply:উত্তর দেওয়া","Report:রিপোর্ট করা","Request:অনুরোধ করা","Rescue:উদ্ধার করা","Reserve:সংরক্ষণ করা","Resign:পদত্যাগ করা","Resist:প্রতিরোধ করা","Resolve:সমাধান করা","Respect:সম্মান করা","Respond:সাড়া দেওয়া","Rest:বিশ্রাম নেওয়া","Result:ফল হওয়া","Retire:অবসর নেওয়া","Return:ফিরে আসা","Reveal:প্রকাশ করা","Review:পর্যালোচনা করা","Revise:সংশোধন করা","Reward:পুরস্কৃত করা","Risk:ঝুঁকি নেওয়া","Roar:গর্জন করা","Rob:ডাকাতি করা","Rock:দোলানো","Roll:গড়ানো","Row:নৌকা চালানো","Rub:ঘষা","Ruin:ধ্বংস করা","Rule:শাসন করা","Rush:ছুটে চলা","Sack:বরখাস্ত করা","Sail:পাল তোলা","Satisfy:সন্তুষ্ট করা","Save:রক্ষা/সঞ্চয় করা","Scare:ভয় দেখানো","Scatter:ছড়িয়ে দেওয়া","Scold:বকাঝকা করা","Scorch:ঝলসানো","Score:স্কোর করা","Scrape:ঘষে তোলা","Scratch:আঁচড়ানো","Scream:চিৎকার করা","Screw:স্ক্রু লাগানো","Seal:সিল করা","Search:খোঁজা","Select:নির্বাচন করা","Serve:সেবা করা","Settle:মীমাংসা করা","Share:ভাগ করা","Shave:কামানো","Shock:চমকে দেওয়া","Shop:কেনাকাটা করা","Shout:চিৎকার করা","Sign:স্বাক্ষর করা","Signal:সংকেত দেওয়া","Sin:পাপ করা","Sip:চুমুক দেওয়া","Ski:স্কি করা","Skip:বাদ দেওয়া","Slap:চড় মারা","Slip:পিছলে যাওয়া","Slow:ধীর করা","Smash:চূর্ণ করা","Smell:ঘ্রাণ নেওয়া","Smile:হাসা","Smoke:ধূমপান করা","Snatch:ছিনিয়ে নেওয়া","Sneeze:হাঁচি দেওয়া","Snore:নাক ডাকা","Snow:তুষারপাত হওয়া","Soak:ভেজানো","Solve:সমাধান করা","Sort:সাজানো","Sound:শব্দ করা","Spare:অতিরিক্ত রাখা","Spark:স্ফুলিঙ্গ হওয়া","Spell:বানান করা","Spill:ছলকে পড়া","Spoil:নষ্ট করা","Spray:স্প্রে করা","Squeeze:নিংড়ানো","Stain:দাগ লাগানো","Stamp:স্ট্যাম্প মারা","Stare:একদৃষ্টিতে তাকানো","Start:শুরু করা","State:বিবৃতি দেওয়া","Stay:থাকা","Steer:পরিচালনা করা","Step:পা ফেলা","Stir:নাড়ানো","Stop:থামা","Store:জমা করা","Stretch:প্রসারিত করা","Study:অধ্যয়ন করা","Submit:জমা দেওয়া","Succeed:সফল হওয়া","Suffer:ভোগা","Suggest:পরামর্শ দেওয়া","Supply:সরবরাহ করা","Support:সমর্থন করা","Suppose:মনে করা","Surprise:অবাক করা","Surround:ঘিরে ফেলা","Survive:টিকে থাকা","Suspect:সন্দেহ করা","Suspend:স্থগিত করা","Switch:সুইচ দেওয়া","Talk:কথা বলা","Tame:পোষ মানানো","Tap:ট্যাপ করা","Taste:স্বাদ নেওয়া","Tax:কর দেওয়া","Tease:উত্যক্ত করা","Telephone:টেলিফোন করা","Tempt:প্রলুব্ধ করা","Tend:যত্ন নেওয়া","Terrify:আতঙ্কিত করা","Test:পরীক্ষা করা","Thank:ধন্যবাদ দেওয়া","Thaw:গলে যাওয়া","Tick:টিক দেওয়া","Tickle:সুরসুরি দেওয়া","Tie:বাঁধা","Tip:টিপ দেওয়া","Tire:ক্লান্ত হওয়া","Touch:স্পর্শ করা","Tour:ভ্রমণ করা","Tow:টেনে নেওয়া","Trace:চিহ্ন অনুসরণ","Trade:ব্যবসা করা","Train:প্রশিক্ষণ দেওয়া","Transfer:বদল করা","Translate:অনুবাদ করা","Transport:পরিবহন করা","Trap:ফাঁদে ফেলা","Travel:ভ্রমণ করা","Treat:চিকিৎসা করা","Tremble:কাঁপা","Trick:প্রতারণা করা","Trip:হোঁচট খাওয়া","Trust:বিশ্বাস করা","Try:চেষ্টা করা","Tug:জোরে টানা","Tumble:পড়ে যাওয়া","Turn:ঘোরা","Twist:মোচড়ানো","Type:টাইপ করা","Unite:একত্রিত করা","Unlock:তালা খোলা","Unpack:প্যাক খোলা","Untie:বাঁধন খোলা","Update:হালনাগাদ করা","Upgrade:উন্নত করা","Use:ব্যবহার করা","Utter:উচ্চারণ করা","Value:মূল্যায়ণ করা","Vanish:অদৃশ্য হওয়া","Vary:ভিন্ন হওয়া","Verify:যাচাই করা","Vex:বিরক্ত করা","Visit:ভ্রমণ করা","Vote:ভোট দেওয়া","Wait:অপেক্ষা করা","Walk:হাঁটা","Wander:ঘুরে বেড়ানো","Want:চাওয়া","Warm:উষ্ণ করা","Warn:সতর্ক করা","Wash:ধোয়া","Waste:অপচয় করা","Watch:দেখা","Water:জল দেওয়া","Wave:ঢেউ তোলা","Weigh:ওজন করা","Welcome:স্বাগত জানানো","Whisper:ফিসফিস করা","Whistle:শিস দেওয়া","Widen:প্রশস্ত করা","Will:ইচ্ছা করা","Wipe:মুছে ফেলা","Wish:ইচ্ছা করা","Wonder:বিস্মিত হওয়া","Work:কাজ করা","Worry:চিন্তা করা","Worship:উপাসনা করা","Wound:আহত করা","Wrap:জড়ানো","Wreck:ধ্বংস করা","Wrestle:কুস্তি করা","Yawn:হাই তোলা","Yell:চিৎকার করা","Yield:উৎপন্ন করা","Zip:জিপ লাগানো","Zoom:জুম করা"
+    ];
+
+    regularVerbsRaw.forEach(item => {
+        let [word, meaning] = item.split(":");
+        let v2v3 = word.endsWith('e') ? word + "d" : word + "ed";
+        verbData['regular'].push({
+            v1: word,
+            v2: v2v3,
+            v3: v2v3,
+            m: meaning
+        });
+    });
+
+    // মোট ভার্ব সংখ্যা গণনা
+    let total = 0;
+    for(let key in verbData) total += verbData[key].length;
+    document.getElementById('total-count').innerText = total;
+
+    // ক্যাটাগরি ওপেন করা
+    function openCategory(c) {
+        document.getElementById('home-view').style.display = 'none';
+        document.getElementById('detail-view').style.display = 'block';
+        
+        let title = "";
+        switch(c) {
+            case 'group1': title = "গ্রুপ ১: No Change"; break;
+            case 'group2': title = "গ্রুপ ২: One Change"; break;
+            case 'group3': title = "গ্রুপ ৩: All Different"; break;
+            case 'group4': title = "গ্রুপ ৪: Mixed Patterns"; break;
+            case 'regular': title = "গ্রুপ ৫: Regular Verbs"; break;
+        }
+        document.getElementById('category-title').innerText = title;
+        renderTable(verbData[c]);
+        window.scrollTo(0, 0);
+    }
+
+    // হোম ভিউতে ফিরে যাওয়া
+    function goBack() {
+        document.getElementById('detail-view').style.display = 'none';
+        document.getElementById('home-view').style.display = 'grid';
+        document.getElementById('searchInput').value = "";
+    }
+
+    // টেবিল রেন্ডার করা
+    function renderTable(data) {
+        const body = document.getElementById('table-body');
+        body.innerHTML = "";
+        data.forEach(v => {
+            const row = `<tr>
+                <td class="v1-cell" onclick="speak('${v.v1}')">${v.v1} <span class="speak-icon">🔊</span></td>
+                <td class="v2-cell" onclick="speak('${v.v2}')">${v.v2}</td>
+                <td class="v3-cell" onclick="speak('${v.v3}')">${v.v3}</td>
+                <td class="meaning-cell">${v.m}</td>
+            </tr>`;
+            body.innerHTML += row;
+        });
+    }
+
+    // সার্চ ফিল্টার
+    function filterTable() {
+        let filter = document.getElementById("searchInput").value.toUpperCase();
+        let rows = document.getElementById("verb-table").getElementsByTagName("tr");
+        
+        for (let i = 1; i < rows.length; i++) {
+            let v1 = rows[i].getElementsByTagName("td")[0];
+            let meaning = rows[i].getElementsByTagName("td")[3];
+            if (v1 || meaning) {
+                let text1 = v1.textContent || v1.innerText;
+                let text2 = meaning.textContent || meaning.innerText;
+                if (text1.toUpperCase().indexOf(filter) > -1 || text2.toUpperCase().indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
